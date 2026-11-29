@@ -12,14 +12,14 @@ export default function SurveyHubPage() {
     },
     {
       id: "survey-2",
-      name: "MTN Mobile Money",
-      description: "Share your experience with MoMo data bundles and mobile loans.",
+      name: "MTN Uganda",
+      description: "Share your experience with MoMo.",
       status: "coming_soon",
       href: "#",
     },
     {
       id: "survey-3",
-      name: "dFCU Bank",
+      name: "Stanbic Bank",
       description: "Tell us what you look for in a savings account or business loan.",
       status: "coming_soon",
       href: "#",
@@ -27,7 +27,7 @@ export default function SurveyHubPage() {
     {
       id: "survey-4",
       name: "Airtel Uganda",
-      description: "Help us improve mobile financial services in your region.",
+      description: "Share your experience with Airtel Money.",
       status: "coming_soon",
       href: "#",
     }
