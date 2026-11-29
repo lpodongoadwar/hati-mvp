@@ -71,8 +71,8 @@ export default function ParticipatePage() {
       <div className="bg-card border-b border-border/80">
         <div className="max-w-3xl mx-auto px-6 py-4">
           <BackButton
-            fallbackHref={uploadSuccess ? "/dashboard?refresh=true" : "/dashboard"}
-            label="Back to Dashboard"
+            fallbackHref={uploadSuccess ? "/profile?refresh=true" : "/profile"}
+            label="Back"
           />
         </div>
       </div>
