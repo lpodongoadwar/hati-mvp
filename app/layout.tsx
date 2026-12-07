@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from 'next'
 import './globals.css'
 import { WhatsAppButton } from '@/components/whatsapp-button'
 import { AppShell } from "@/components/app-shell";
+import { CookieConsent } from "@/components/cookie-consent"; // <-- Add this
 
 export const metadata: Metadata = {
   title: {
@@ -31,6 +32,7 @@ export default function RootLayout({
           {children}
         </AppShell>
         <WhatsAppButton />
+        <CookieConsent /> {/* <-- Add this */}
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>
