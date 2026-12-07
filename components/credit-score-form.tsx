@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/db";
 import { Eye, EyeOff, AlertCircle } from "lucide-react";
 import { z } from "zod";
+import Turnstile from "react-turnstile";
 
 // 1. Define the Validation Schema
 const signupSchema = z.object({
@@ -39,12 +40,12 @@ function FormContent() {
   const searchParams = useSearchParams();
   const referrerId = searchParams.get("ref");
   const supabase = createClient();
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
 
-  // Form states
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [username, setUsername] = useState("");
@@ -64,35 +65,43 @@ function FormContent() {
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    if (!turnstileToken) {
+      alert("Please complete the human verification check.");
+      return;
+    }
+    
     setIsSubmitting(true);
     setErrorMsg("");
 
-    // 2. Validate the form data before hitting Supabase
     try {
-      signupSchema.parse({
-        fullName,
-        phone,
-        username,
-        password,
-        email,
-        nin,
-        socialHandle,
-      });
+      signupSchema.parse({ fullName, phone, username, password, email, nin, socialHandle });
     } catch (error) {
       if (error instanceof z.ZodError) {
-        setMessage(`Error: ${error.issues[0].message}`);
+        setErrorMsg(`Error: ${error.issues[0].message}`);
         setIsSubmitting(false);
         return;
       }
     }
 
-    // 3. Create Auth User
+    // Verify Turnstile
+    const verifyRes = await fetch("/api/verify-turnstile", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: turnstileToken }),
+    });
+    const verifyData = await verifyRes.json();
+
+    if (!verifyData.success) {
+      alert("Human verification failed. Please try again.");
+      setIsSubmitting(false);
+      return;
+    }
+
     const { data: authData, error: authError } = await supabase.auth.signUp({
       email,
       password,
-      options: {
-        emailRedirectTo: undefined,
-      },
+      options: { emailRedirectTo: undefined },
     });
 
     if (authError || !authData.user) {
@@ -101,24 +110,21 @@ function FormContent() {
       return;
     }
 
-    // 4. Save Profile
-    const { error: dbError } = await supabase.from("profiles").upsert([
-      {
-        id: authData.user.id,
-        full_name: fullName,
-        phone: phone,
-        username: username,
-        email: email,
-        nin: nin,
-        social_handle: socialHandle,
-        score: 200,
-        team: "individual",
-        referral_count: 0,
-        completed_modules: [],
-        referred_by: referrerId || null,
-        kyc_status: "Pending",
-      },
-    ]);
+    const { error: dbError } = await supabase.from("profiles").upsert([{
+      id: authData.user.id,
+      full_name: fullName,
+      phone: phone,
+      username: username,
+      email: email,
+      nin: nin,
+      social_handle: socialHandle,
+      score: 200,
+      team: "individual",
+      referral_count: 0,
+      completed_modules: [],
+      referred_by: referrerId || null,
+      kyc_status: "Pending",
+    }]);
 
     if (dbError) {
       setErrorMsg(`DB Error: ${dbError.message}`);
@@ -126,17 +132,12 @@ function FormContent() {
       return;
     }
 
-    // 5. Log initial score history
     await supabase.from("score_history").insert([{ user_id: authData.user.id, score: 200 }]);
-
-    // 6. Redirect straight to dashboard
     window.location.href = "/dashboard";
   };
 
   return (
     <form onSubmit={handleSignup} className="space-y-6">
-      
-      {/* Google Button and Divider */}
       <div className="space-y-6 mb-6">
         <button
           onClick={handleGoogleLogin}
@@ -162,7 +163,6 @@ function FormContent() {
         </div>
       </div>
 
-      {/* Error Message Display */}
       {errorMsg && (
         <div className="p-3 bg-red-50 text-red-600 border border-red-200 rounded-md text-sm flex items-center gap-2">
           <AlertCircle className="size-4 shrink-0" />
@@ -170,7 +170,6 @@ function FormContent() {
         </div>
       )}
 
-      {/* Full Name */}
       <div className="space-y-2">
         <label className="text-sm font-medium">Full Name</label>
         <input
@@ -184,13 +183,10 @@ function FormContent() {
         <p className="text-xs text-muted-foreground">Must match your National ID exactly.</p>
       </div>
 
-      {/* Phone Number */}
       <div className="space-y-2">
         <label className="text-sm font-medium">Phone number</label>
         <div className="flex h-11 w-full rounded-md border border-input bg-background text-sm overflow-hidden">
-          <div className="flex items-center px-3 border-r border-input bg-muted/50 text-muted-foreground">
-            +256
-          </div>
+          <div className="flex items-center px-3 border-r border-input bg-muted/50 text-muted-foreground">+256</div>
           <input
             type="tel"
             placeholder="7XX XXX XXX"
@@ -202,7 +198,6 @@ function FormContent() {
         </div>
       </div>
 
-      {/* Username */}
       <div className="space-y-2">
         <label className="text-sm font-medium">Username</label>
         <input
@@ -215,7 +210,6 @@ function FormContent() {
         />
       </div>
 
-      {/* Password */}
       <div className="space-y-2">
         <label className="text-sm font-medium">Password</label>
         <div className="relative">
@@ -238,7 +232,6 @@ function FormContent() {
         <p className="text-xs text-muted-foreground">Min 8 chars, 1 uppercase, 1 lowercase, 1 number, 1 special char.</p>
       </div>
 
-      {/* Email */}
       <div className="space-y-2">
         <label className="text-sm font-medium">Email</label>
         <input
@@ -251,7 +244,6 @@ function FormContent() {
         />
       </div>
 
-      {/* NIN */}
       <div className="space-y-2">
         <label className="text-sm font-medium">National Identification Number (NIN)</label>
         <input
@@ -265,7 +257,6 @@ function FormContent() {
         <p className="text-xs text-muted-foreground">Must start with CM or CF and be 14 characters.</p>
       </div>
 
-      {/* Social Media */}
       <div className="space-y-2">
         <label className="text-sm font-medium">Social Media Handle (optional)</label>
         <input
@@ -278,15 +269,12 @@ function FormContent() {
         <p className="text-xs text-muted-foreground">We'll follow you.</p>
       </div>
 
-      {/* Checkboxes */}
       <div className="space-y-4 pt-2">
         <div className="flex items-center gap-2">
           <input type="checkbox" id="terms" className="rounded border-gray-300" required />
           <label htmlFor="terms" className="text-sm text-muted-foreground">
             I agree to the{" "}
-            <Link href="/terms" className="underline text-primary">
-              Terms & Conditions
-            </Link>
+            <Link href="/terms" className="underline text-primary">Terms & Conditions</Link>
           </label>
         </div>
         <div className="flex items-center gap-2">
@@ -297,22 +285,28 @@ function FormContent() {
         </div>
       </div>
 
-      {/* Submit Button */}
+      {/* Turnstile Human Verification */}
+      <div className="flex justify-center pt-2">
+        <Turnstile
+          sitekey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
+          onVerify={(token) => setTurnstileToken(token)}
+          onExpire={() => setTurnstileToken(null)}
+          theme="light"
+        />
+      </div>
+
       <button
         type="submit"
-        disabled={isSubmitting}
+        disabled={isSubmitting || !turnstileToken}
         className="w-full bg-[#1b4a3a] text-white hover:bg-[#153a2e] h-12 rounded-lg font-semibold text-lg flex items-center justify-center px-6 transition-colors disabled:opacity-50"
       >
         <span>{isSubmitting ? "Creating Account..." : "Create Account"}</span>
       </button>
 
-      {/* Login Link */}
       <div className="text-center text-sm mt-6">
         <p className="text-muted-foreground">
           Already have an account?{" "}
-          <a href="/login" className="font-semibold underline text-[#1b4a3a]">
-            Log in
-          </a>
+          <a href="/login" className="font-semibold underline text-[#1b4a3a]">Log in</a>
         </p>
       </div>
     </form>
