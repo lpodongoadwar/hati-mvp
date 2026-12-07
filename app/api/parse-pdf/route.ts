@@ -73,11 +73,17 @@ export async function POST(req: Request) {
         "totalTransactions": <number of total transactions>,
         "averageBalance": <number in UGX, no commas>,
         "totalSavings": <total amount saved, number in UGX, no commas>,
-        "loanRepaymentCount": <number of times a loan was repaid>,
-        "loanBorrowCount": <number of times a loan was borrowed>,
+        "loanRepaymentCount": <number of times a financial loan was repaid>,
+        "loanBorrowCount": <number of times a financial loan was borrowed>,
         "totalLoanVolume": <total amount borrowed, number in UGX, no commas>,
+        "loanTypes": <array of strings, e.g. ["MoKash", "Fuliza", "Bank Loan"]>,
         "incomeConsistency": <"high", "medium", or "low">
       }
+
+      CRITICAL INSTRUCTIONS:
+      1. IGNORE all airtime purchases, data bundle purchases, and utility payments (like NWSC or Umeme). These are consumption, not credit.
+      2. IGNORE all telco airtime advances (e.g., "Kwaata Sente", "Airtime Loan", "Fuliza"). These are not financial loans and should NOT be counted in loanRepaymentCount or loanBorrowCount.
+      3. Only count legitimate financial loans (e.g., MoKash, Bank Loans, SACCO loans) for the loan metrics.
 
       Here is the statement text:
       ${pdfText}
@@ -108,6 +114,9 @@ export async function POST(req: Request) {
     const borrowCount = Number(parsedData.loanBorrowCount) || 0;
     const totalLoanVolume = Number(String(parsedData.totalLoanVolume).replace(/,/g, '')) || 0;
     const consistency = parsedData.incomeConsistency || "low";
+    
+    // Extract loan types for reporting
+    const loanTypes = Array.isArray(parsedData.loanTypes) ? parsedData.loanTypes : [];
 
     // --- STRICTER HATI TRUST SCORE CALCULATION (Max 850) ---
     let score = 200; 
@@ -132,7 +141,6 @@ export async function POST(req: Request) {
     if (repaymentCount > 0) {
       if (avgBalance < 20000 && totalSavings < 5000 && borrowCount > 2) {
         // CREDIT FARMING DETECTED: Borrowing heavily and repaying, but no savings or balance.
-        // They get less points for this.
         creditFarmingPenalty = true;
         score += 10; // Barely any points
       } else {
@@ -163,13 +171,14 @@ export async function POST(req: Request) {
     return NextResponse.json({ 
       success: true, 
       score, 
-      creditFarmingPenalty, // Send this to the frontend so we can show a warning if needed
+      creditFarmingPenalty, 
       data: { 
         transactions, 
         avgBalance, 
         totalSavings, 
         repaymentCount, 
-        consistency 
+        consistency,
+        loanTypes // Now returning the specific loan types found
       } 
     });
 
