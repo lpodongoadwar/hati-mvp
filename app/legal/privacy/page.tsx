@@ -106,7 +106,7 @@ export default function PrivacyPage() {
           <section className="space-y-3">
             <h2 className="text-xl font-semibold text-[#1b4a3a]">10. Contact Us</h2>
             <p>For privacy-related inquiries, contact us at <a href="mailto:info@hatiinc.com" className="text-[#1b4a3a] underline">info@hatiinc.com</a>.</p>
-            <p className="text-xs text-muted-foreground mt-4">Hati Innovations Uganda Limited is registered in the Republic of Uganda as a Private Company Limited by Shares Company Registration Number: 100000000 with registered offices at VentureLabs Africa, 11 Mpanga Close, Bugolobi, Kampala, Uganda.</p>
+            <p className="text-xs text-muted-foreground mt-4">Hati Innovations Uganda Limited is registered in the Republic of Uganda as a Private Company Limited by Shares with Entity Registration Number: 80047708777480 with registered offices at VentureLabs Africa, 11 Mpanga Close, Bugolobi, Kampala, Uganda.</p>
           </section>
 
         </div>

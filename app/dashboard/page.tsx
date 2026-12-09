@@ -216,6 +216,19 @@ export default function DashboardPage() {
             
           </div>
 
+                    {/* Legal & Regulatory Disclosure */}
+          <div className="mb-8 pt-6 border-t border-border/40">
+            <p className="text-[10px] text-muted-foreground leading-relaxed">
+              <strong>Hati Innovations Uganda Limited</strong> is a technology company registered in the Republic of Uganda with Entity Registration Number 80047708777480. We operate the Hati brand, including the Hati, Inc. trade name, under license. Hati is a credit-scoring and financial infrastructure aggregator. We are <strong>not a bank, a microfinance institution, or a licensed money lender</strong>. The Hati Trust Score is an illustrative behavioural metric and does not constitute a statutory credit score or a guarantee of credit approval. Any lending decisions are made at the sole discretion of our partner financial institutions.
+            </p>
+            <p className="text-[10px] text-muted-foreground leading-relaxed mt-2">
+              The Hati platform and its underlying technology, are the intellectual property of Hati Innovations Uganda Limited and its licensors. No part of this platform may be copied, reproduced, or distributed without our express written permission.
+            </p>
+            <p className="text-[10px] text-muted-foreground leading-relaxed mt-2">
+              <strong>Regulatory & Compliance Notice:</strong> Hati Innovations Uganda Limited processes personal data in accordance with the Uganda Data Protection and Privacy Act (Cap. 97). We are in the process of registering with the Personal Data Protection Office (PDPO). Our operations are subject to the National Payment Systems Act, 2020, and the Financial Institutions Act. For inquiries regarding our regulatory status, data protection practices, or to exercise your rights under the DPPA, please contact <a href="mailto:info@hatiinc.com" className="underline hover:text-foreground transition-colors">info@hatiinc.com</a>.
+            </p>
+          </div>
+
           {/* Copyright Bar */}
           <div className="flex flex-col items-center justify-between gap-4 border-t border-border/40 pt-8 text-xs md:flex-row">
             <p>© 2026 Hati, Inc. All Rights Reserved.</p>
