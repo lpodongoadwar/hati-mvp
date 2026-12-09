@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { BackButton } from "@/components/back-button";
 
 export default function TermsPage() {
   const router = useRouter();

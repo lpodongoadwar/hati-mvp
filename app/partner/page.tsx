@@ -52,12 +52,12 @@ export default function PartnerPage() {
   ];
 
   const inKindPartners = [
-    { name: "Official Hospitality Partner", target: "Luxury Hotels & Resorts", value: "3 months accommodation & bulk VC rates", icon: Hotel },
-    { name: "Official Logistics Partner", target: "Automotive Dealers", value: "Branded vehicles for field teams & VCs", icon: Car },
+    { name: "Official Hospitality Partner", target: "Luxury Hotels & Resorts", value: "Accommodation & bulk rates for events", icon: Hotel },
+    { name: "Official Logistics Partner", target: "Automotive Dealers", value: "Vehicles for field teams & operations", icon: Car },
     { name: "Official Energy Partner", target: "Oil & Gas Companies", value: "Fuel for film crew & field operations", icon: Zap },
-    { name: "Official Media Partner", target: "Broadcast & Print Media", value: "Media coverage for events & Gala", icon: Tv },
-    { name: "Official Beverage Partner", target: "Beverage Manufacturers", value: "Drinks for all campus activations & Gala", icon: Building },
-    { name: "Official Insurance Partner", target: "Insurance Providers", value: "Event insurance & micro-insure integration", icon: Shield },
+    { name: "Official Media Partner", target: "Broadcast & Print Media", value: "Media coverage for Events & Gala", icon: Tv },
+    { name: "Official Beverage Partner", target: "Beverage Manufacturers", value: "Drinks for all Campus Activations & Gala", icon: Building },
+    { name: "Official Insurance Partner", target: "Insurance Providers", value: "Event insurance & Micro-insure Integration", icon: Shield },
   ];
 
   return (
@@ -80,7 +80,7 @@ export default function PartnerPage() {
           Campus Blitz Sponsorship
         </h1>
         <p className="text-lg text-gray-600 max-w-3xl mx-auto leading-relaxed">
-          Partners at Hati do not buy space. They buy access. We are mobilizing 100,000+ students and deploying $2M in VC funding. We offer exclusive data, guaranteed deposits, and closed-loop customer acquisition.
+          Partners at Hati do not buy space. They buy access. We are mobilizing 100,000+ students and deploying $1M in startup financing. We offer exclusive data, guaranteed deposits, and closed-loop customer acquisition.
         </p>
       </div>
 
