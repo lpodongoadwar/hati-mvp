@@ -225,7 +225,7 @@ export default function DashboardPage() {
               The Hati platform and its underlying technology, are the intellectual property of Hati Innovations Uganda Limited and its licensors. No part of this platform may be copied, reproduced, or distributed without our express written permission.
             </p>
             <p className="text-[10px] text-muted-foreground leading-relaxed mt-2">
-              <strong>Regulatory & Compliance Notice:</strong> Hati Innovations Uganda Limited processes personal data in accordance with the Uganda Data Protection and Privacy Act (Cap. 97). We are in the process of registering with the Personal Data Protection Office (PDPO). Our operations are subject to the National Payment Systems Act, 2020, and the Financial Institutions Act. For inquiries regarding our regulatory status, data protection practices, or to exercise your rights under the DPPA, please contact <a href="mailto:info@hatiinc.com" className="underline hover:text-foreground transition-colors">info@hatiinc.com</a>.
+              <strong>Regulatory & Compliance Notice:</strong> Hati Innovations Uganda Limited processes personal data in accordance with the Uganda Data Protection and Privacy Act (Cap. 97). Our operations are subject to the National Payment Systems Act, 2020, and the Financial Institutions Act. For inquiries regarding our regulatory status, data protection practices, or to exercise your rights under the DPPA, please contact <a href="mailto:info@hatiinc.com" className="underline hover:text-foreground transition-colors">info@hatiinc.com</a>.
             </p>
           </div>
 
