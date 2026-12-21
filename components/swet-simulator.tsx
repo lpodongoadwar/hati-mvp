@@ -138,6 +138,8 @@ export function SwetSimulator({ profile }: { profile?: Profile | null }) {
     fireToast(
       `Success! You saved UGX ${selectedSaveAmount.toLocaleString()}. Your score jumped to ${newScore}!`
     );
+    // Return to wallet after a successful save
+    setView("home");
   };
 
   // ---- PAY view handler ----
@@ -152,13 +154,11 @@ export function SwetSimulator({ profile }: { profile?: Profile | null }) {
     fireToast(
       `Paid UGX ${total.toLocaleString()} to ${selectedVendor.name}. UGX ${selectedMicroSave} auto-saved. Score: ${newScore}!`
     );
+    // Reset pay flow and return to wallet
     setSelectedProductId(null);
-  };
-
-  const resetPay = () => {
     setSelectedVendorId(null);
-    setSelectedProductId(null);
     setSelectedMicroSave(100);
+    setView("home");
   };
 
   return (
@@ -180,10 +180,7 @@ export function SwetSimulator({ profile }: { profile?: Profile | null }) {
           </CardTitle>
           {view !== "home" && (
             <button
-              onClick={() => {
-                setView("home");
-                if (view === "pay") resetPay();
-              }}
+              onClick={() => setView("home")}
               className="inline-flex items-center gap-1 rounded-full bg-[#fcfaf6] border border-[#e5e1d8] px-2 py-1 text-xs font-medium text-gray-600 hover:bg-white"
               aria-label="Back to wallet"
             >
@@ -259,7 +256,12 @@ export function SwetSimulator({ profile }: { profile?: Profile | null }) {
                   {balanceHidden ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                 </button>
               </div>
-              <p className="mt-2 text-xs text-white/60">Available balance</p>
+
+              {/* Score pill on Home */}
+              <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white/90">
+                <TrendingUp className="size-3.5 text-[#c4f080]" />
+                Simulated Score: {creditScore}
+              </div>
             </div>
 
             {/* Save / Pay actions */}
