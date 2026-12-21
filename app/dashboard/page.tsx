@@ -154,7 +154,7 @@ export default function DashboardPage() {
 
             {/* 2. SWET Simulator Component */}
             <section aria-labelledby="swet-title">
-              <SwetSimulator />
+             <SwetSimulator profile={profile} />
             </section>
             
           </div>
