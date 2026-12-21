@@ -11,8 +11,8 @@ import {
   Eye,
   EyeOff,
   ChevronDown,
-  Store,
   Check,
+  User,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -26,6 +26,11 @@ type Vendor = {
   location: string;
   initials: string;
   products: { id: string; name: string; price: number }[];
+};
+
+type Profile = {
+  full_name?: string | null;
+  avatar_url?: string | null;
 };
 
 const VENDORS: Vendor[] = [
@@ -81,7 +86,15 @@ const VENDORS: Vendor[] = [
 
 const SAVE_AMOUNTS = [100, 500, 1000, 5000];
 
-export function SwetSimulator() {
+function getInitials(name?: string | null) {
+  if (!name) return "";
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
+export function SwetSimulator({ profile }: { profile?: Profile | null }) {
   // ---- Shared state across all three views ----
   const [view, setView] = useState<View>("home");
   const [vaultBalance, setVaultBalance] = useState(0);
@@ -96,11 +109,16 @@ export function SwetSimulator() {
   const [selectedVendorId, setSelectedVendorId] = useState<string | null>(null);
   const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
   const [selectedMicroSave, setSelectedMicroSave] = useState(100);
-  const [paidAmount, setPaidAmount] = useState(0); // tracks total spent in this session
+  const [paidAmount, setPaidAmount] = useState(0);
 
   const selectedVendor = VENDORS.find((v) => v.id === selectedVendorId) ?? null;
   const selectedProduct =
     selectedVendor?.products.find((p) => p.id === selectedProductId) ?? null;
+
+  // ---- Profile-derived display values ----
+  const displayName = profile?.full_name?.trim() || "";
+  const initials = getInitials(displayName);
+  const avatarUrl = profile?.avatar_url || null;
 
   // ---- Toast helper ----
   const fireToast = (msg: string) => {
@@ -134,7 +152,6 @@ export function SwetSimulator() {
     fireToast(
       `Paid UGX ${total.toLocaleString()} to ${selectedVendor.name}. UGX ${selectedMicroSave} auto-saved. Score: ${newScore}!`
     );
-    // Reset product selection for next purchase
     setSelectedProductId(null);
   };
 
@@ -187,12 +204,29 @@ export function SwetSimulator() {
           <div className="bg-[#1b4a3a] p-6 rounded-2xl text-white shadow-inner relative overflow-hidden">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="flex size-10 items-center justify-center rounded-full bg-[#c4f080] text-sm font-bold text-[#0a1f17]">
-                  AN
-                </div>
+                {/* Avatar: uploaded image → initials → generic user icon */}
+                {avatarUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={avatarUrl}
+                    alt={displayName || "User avatar"}
+                    className="size-10 rounded-full object-cover ring-2 ring-white/20"
+                  />
+                ) : initials ? (
+                  <div className="flex size-10 items-center justify-center rounded-full bg-[#c4f080] text-sm font-bold text-[#0a1f17]">
+                    {initials}
+                  </div>
+                ) : (
+                  <div className="flex size-10 items-center justify-center rounded-full bg-white/10 text-white/70">
+                    <User className="size-5" />
+                  </div>
+                )}
+
                 <div className="leading-tight">
                   <p className="text-xs text-white/60">Good morning</p>
-                  <p className="text-sm font-semibold">Amani Nakato</p>
+                  {displayName && (
+                    <p className="text-sm font-semibold">{displayName}</p>
+                  )}
                 </div>
               </div>
               <button
@@ -247,22 +281,6 @@ export function SwetSimulator() {
                 Pay
               </button>
             </div>
-          </div>
-
-          {/* Quick actions row (demo realism) */}
-          <div className="grid grid-cols-4 gap-2">
-            {["Receive", "Exchange", "Airtime", "Bills"].map((label) => (
-              <button
-                key={label}
-                type="button"
-                className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-[#e5e1d8] bg-white p-3 text-xs font-medium text-[#1b4a3a] hover:bg-[#fcfaf6]"
-              >
-                <span className="flex size-8 items-center justify-center rounded-full bg-[#fcfaf6]">
-                  <Sparkles className="size-4 text-[#1b4a3a]/60" />
-                </span>
-                {label}
-              </button>
-            ))}
           </div>
         </CardContent>
       )}
