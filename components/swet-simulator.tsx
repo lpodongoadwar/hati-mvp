@@ -13,6 +13,8 @@ import {
   ChevronDown,
   Check,
   User,
+  Lock,
+  ShieldCheck,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -86,6 +88,10 @@ const VENDORS: Vendor[] = [
 
 const SAVE_AMOUNTS = [100, 500, 1000, 5000];
 
+// Tier thresholds (in UGX of vault balance)
+const TIER_II_THRESHOLD = 10000; // 3–6 months consistent savings; score 400–550
+const TIER_III_THRESHOLD = 50000; // 6+ months; score 550+; clean repayment
+
 function getInitials(name?: string | null) {
   if (!name) return "";
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -120,6 +126,46 @@ export function SwetSimulator({ profile }: { profile?: Profile | null }) {
   const initials = getInitials(displayName);
   const avatarUrl = profile?.avatar_url || null;
 
+  // ---- Loan eligibility logic ----
+  // Tier II: 50% of vault, requires vault >= TIER_II_THRESHOLD
+  // Tier III: 65% of vault, requires vault >= TIER_III_THRESHOLD
+  // Below Tier II: no loan (NPL clearance / save more required)
+  let tierLabel = "No Loan Tier Yet";
+  let tierColor = "text-white/60";
+  let tierBg = "bg-white/10";
+  let eligibleLoan = 0;
+  let tierProgress = 0;
+  let tierNote = "Save UGX 10,000 to unlock Tier II";
+
+  if (vaultBalance >= TIER_III_THRESHOLD) {
+    tierLabel = "Tier III";
+    tierColor = "text-[#c4f080]";
+    tierBg = "bg-[#c4f080]/15";
+    eligibleLoan = Math.floor(vaultBalance * 0.65);
+    tierProgress = 100;
+    tierNote = "65% of collateral · clean NPL record required";
+  } else if (vaultBalance >= TIER_II_THRESHOLD) {
+    tierLabel = "Tier II";
+    tierColor = "text-[#c4f080]";
+    tierBg = "bg-[#c4f080]/15";
+    eligibleLoan = Math.floor(vaultBalance * 0.5);
+    tierProgress = Math.min(
+      100,
+      Math.floor(((vaultBalance - TIER_II_THRESHOLD) / (TIER_III_THRESHOLD - TIER_II_THRESHOLD)) * 100)
+    );
+    tierNote = "50% of collateral · clean NPL record required";
+  } else {
+    tierLabel = "No Loan Tier Yet";
+    tierColor = "text-white/60";
+    tierBg = "bg-white/10";
+    eligibleLoan = 0;
+    tierProgress = Math.min(
+      100,
+      Math.floor((vaultBalance / TIER_II_THRESHOLD) * 100)
+    );
+    tierNote = "No new credit until NPLs cleared + Tier II unlocked";
+  }
+
   // ---- Toast helper ----
   const fireToast = (msg: string) => {
     setToastMessage(msg);
@@ -138,7 +184,6 @@ export function SwetSimulator({ profile }: { profile?: Profile | null }) {
     fireToast(
       `Success! You saved UGX ${selectedSaveAmount.toLocaleString()}. Your score jumped to ${newScore}!`
     );
-    // Return to wallet after a successful save
     setView("home");
   };
 
@@ -154,7 +199,6 @@ export function SwetSimulator({ profile }: { profile?: Profile | null }) {
     fireToast(
       `Paid UGX ${total.toLocaleString()} to ${selectedVendor.name}. UGX ${selectedMicroSave} auto-saved. Score: ${newScore}!`
     );
-    // Reset pay flow and return to wallet
     setSelectedProductId(null);
     setSelectedVendorId(null);
     setSelectedMicroSave(100);
@@ -201,7 +245,6 @@ export function SwetSimulator({ profile }: { profile?: Profile | null }) {
           <div className="bg-[#1b4a3a] p-6 rounded-2xl text-white shadow-inner relative overflow-hidden">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                {/* Avatar: uploaded image → initials → generic user icon */}
                 {avatarUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -262,6 +305,40 @@ export function SwetSimulator({ profile }: { profile?: Profile | null }) {
                 <TrendingUp className="size-3.5 text-[#c4f080]" />
                 Simulated Score: {creditScore}
               </div>
+            </div>
+
+            {/* Loan Eligibility Bar */}
+            <div className="mt-5 rounded-xl bg-white/10 p-4">
+              <div className="flex items-center justify-between mb-1.5">
+                <span className="text-xs font-medium text-white/80">
+                  Loan Eligibility
+                </span>
+                <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${tierBg} ${tierColor}`}>
+                  {tierLabel}
+                </span>
+              </div>
+
+              <div className="flex items-baseline justify-between mb-2">
+                <span className="text-2xl font-bold">
+                  {eligibleLoan > 0
+                    ? `UGX ${eligibleLoan.toLocaleString()}`
+                    : "Locked"}
+                </span>
+                {eligibleLoan === 0 ? (
+                  <Lock className="size-4 text-white/60" />
+                ) : (
+                  <ShieldCheck className="size-4 text-[#c4f080]" />
+                )}
+              </div>
+
+              <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-[#c4f080] transition-all duration-500"
+                  style={{ width: `${tierProgress}%` }}
+                />
+              </div>
+
+              <p className="mt-2 text-[10px] text-white/60">{tierNote}</p>
             </div>
 
             {/* Save / Pay actions */}
