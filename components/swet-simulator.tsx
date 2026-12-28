@@ -88,9 +88,9 @@ const VENDORS: Vendor[] = [
 
 const SAVE_AMOUNTS = [100, 500, 1000, 5000];
 
-// Tier thresholds (in UGX of vault balance)
-const TIER_II_THRESHOLD = 10000; // 3–6 months consistent savings; score 400–550
-const TIER_III_THRESHOLD = 50000; // 6+ months; score 550+; clean repayment
+// Tier thresholds (UGX vault balance)
+const TIER_II_THRESHOLD = 10000;
+const TIER_III_THRESHOLD = 50000;
 
 function getInitials(name?: string | null) {
   if (!name) return "";
@@ -126,11 +126,8 @@ export function SwetSimulator({ profile }: { profile?: Profile | null }) {
   const initials = getInitials(displayName);
   const avatarUrl = profile?.avatar_url || null;
 
-  // ---- Loan eligibility logic ----
-  // Tier II: 50% of vault, requires vault >= TIER_II_THRESHOLD
-  // Tier III: 65% of vault, requires vault >= TIER_III_THRESHOLD
-  // Below Tier II: no loan (NPL clearance / save more required)
-  let tierLabel = "No Loan Tier Yet";
+  // ---- Tier & loan eligibility logic ----
+  let tierLabel = "Not Yet Eligible";
   let tierColor = "text-white/60";
   let tierBg = "bg-white/10";
   let eligibleLoan = 0;
@@ -143,7 +140,7 @@ export function SwetSimulator({ profile }: { profile?: Profile | null }) {
     tierBg = "bg-[#c4f080]/15";
     eligibleLoan = Math.floor(vaultBalance * 0.65);
     tierProgress = 100;
-    tierNote = "65% of collateral · clean NPL record required";
+    tierNote = "You qualify for 65% of your vault in credit";
   } else if (vaultBalance >= TIER_II_THRESHOLD) {
     tierLabel = "Tier II";
     tierColor = "text-[#c4f080]";
@@ -151,11 +148,13 @@ export function SwetSimulator({ profile }: { profile?: Profile | null }) {
     eligibleLoan = Math.floor(vaultBalance * 0.5);
     tierProgress = Math.min(
       100,
-      Math.floor(((vaultBalance - TIER_II_THRESHOLD) / (TIER_III_THRESHOLD - TIER_II_THRESHOLD)) * 100)
+      Math.floor(
+        ((vaultBalance - TIER_II_THRESHOLD) / (TIER_III_THRESHOLD - TIER_II_THRESHOLD)) * 100
+      )
     );
-    tierNote = "50% of collateral · clean NPL record required";
+    tierNote = "You qualify for 50% of your vault in credit";
   } else {
-    tierLabel = "No Loan Tier Yet";
+    tierLabel = "Not Yet Eligible";
     tierColor = "text-white/60";
     tierBg = "bg-white/10";
     eligibleLoan = 0;
@@ -163,7 +162,7 @@ export function SwetSimulator({ profile }: { profile?: Profile | null }) {
       100,
       Math.floor((vaultBalance / TIER_II_THRESHOLD) * 100)
     );
-    tierNote = "No new credit until NPLs cleared + Tier II unlocked";
+    tierNote = `Save UGX ${(TIER_II_THRESHOLD - vaultBalance).toLocaleString()} more to unlock Tier II`;
   }
 
   // ---- Toast helper ----
